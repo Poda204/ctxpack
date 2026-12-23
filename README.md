@@ -250,6 +250,32 @@ task is a per-run choice, so `task` cannot be set in `ctxpack.toml`. A
 task with no usable keywords (e.g. `--task "fix the bug"`) is an error.
 
 
+### Worked example: keep the file that matches the task
+
+From an empty directory, with `ctxpack` installed:
+
+```bash
+mkdir demo
+printf 'def refresh_session():\n    return "active"\n' > demo/z_session.py
+printf 'theme = "blue"\nlayout = "compact"\n' > demo/a_theme.py
+printf 'items = ["notebook", "pen", "ruler"]\n' > demo/b_inventory.py
+ctxpack demo --task "refresh session" --max-tokens 12 --stats -o context.md
+```
+
+The stats are:
+
+```text
+ctxpack: 1 files, ~11 tokens (skipped: 0 binary, 0 too large, 2 over budget, 0 secret)
+ctxpack: skipped over budget:
+  a_theme.py
+  b_inventory.py
+```
+
+`context.md` contains only `z_session.py`. Ranking puts the file with
+`session` in its name first, even though it comes last alphabetically.
+The remaining one estimated token cannot fit either of the other files.
+
+
 ## Enforce a token budget in CI
 
 To catch context growth in pull requests, save this example as
