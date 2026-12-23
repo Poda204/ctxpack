@@ -78,6 +78,33 @@ Or run directly without installing:
 python -m ctxpack /path/to/repo --stats
 ```
 
+## Reading statistics
+
+For a small example, create two input files and run ctxpack with statistics
+and a top-file list:
+
+```bash
+mkdir stats-demo
+printf '# Demo\n' > stats-demo/README.md
+printf 'print("hello")\n' > stats-demo/hello.py
+ctxpack stats-demo --stats --top 2 -o context.md
+```
+
+The command prints these lines to stderr:
+
+```text
+ctxpack: 2 files, ~6 tokens (skipped: 0 binary, 0 too large, 0 over budget, 0 secret)
+ctxpack: top 2 files by tokens:
+  ~     4 tokens  hello.py
+  ~     2 tokens  README.md
+```
+
+The first line gives the number of packed files, the estimated total tokens,
+and counts for each listed reason a file was skipped. The next line introduces
+the ranking requested by `--top 2`. Each row shows a file's estimated tokens
+and its path relative to the input directory, with the largest estimate first.
+The packed context goes to `context.md`.
+
 ## Quick Start
 
 Pack the current directory into Markdown on stdout:
