@@ -186,6 +186,30 @@ class CtxpackTests(unittest.TestCase):
             self.assertIn("top 1 files by tokens", stderr_text)
             self.assertIn("large.py", stderr_text)
 
+    def test_cli_stats_and_top_rank_on_stderr_keep_output_clean(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "small.py").write_text("a = 1\n", encoding="utf-8")
+            (root / "large.py").write_text("x = 1\n" * 50, encoding="utf-8")
+            out = io.StringIO()
+            err = io.StringIO()
+
+            with patch("sys.stdout", out), patch("sys.stderr", err):
+                code = main([str(root), "--stats", "--top", "2"])
+
+            self.assertEqual(code, 0)
+            stdout_text = out.getvalue()
+            stderr_text = err.getvalue()
+            self.assertIn("ctxpack: 2 files,", stderr_text)
+            self.assertIn("top 2 files by tokens:", stderr_text)
+            self.assertLess(
+                stderr_text.index("large.py"),
+                stderr_text.index("small.py"),
+            )
+            self.assertIn("# Context:", stdout_text)
+            self.assertNotIn("ctxpack: 2 files,", stdout_text)
+            self.assertNotIn("top 2 files by tokens:", stdout_text)
+
     def test_cli_copy_invokes_clipboard_helper(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
