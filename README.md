@@ -378,17 +378,43 @@ before sharing it, especially from repositories you don't control.
 
 ## Python API
 
+Try this in an empty directory:
+
 ```python
+from pathlib import Path
 from ctxpack import PackOptions, pack_directory
 
+root = Path("api-demo")
+root.mkdir(exist_ok=True)
+(root / "app.py").write_text("def greet():\n    return 'hi'\n", encoding="utf-8")
+(root / ".env").write_text("API_KEY=secret\n", encoding="utf-8")
+
 result = pack_directory(
-    ".",
+    root,
     PackOptions(include=("*.py", "*.md"), max_tokens=20000),
 )
 print(result.render_tree())
-print(result.format("markdown", line_numbers=True))
+print("Files:", [f.path for f in result.files])
+print("Estimated tokens:", result.total_tokens)
 print(f"Skipped {result.skipped_secrets} secret file(s)")
 ```
+
+The script prints:
+
+```text
+api-demo/
+`-- app.py
+Files: ['app.py']
+Estimated tokens: 8
+Skipped 1 secret file(s)
+```
+
+Useful `PackResult` fields and methods:
+
+- `result.files`: list of `PackedFile` objects (`path`, `language`, `size_bytes`, `estimated_tokens`, `content`).
+- `result.total_tokens` / `result.total_bytes`: estimated token count and raw byte size across `result.files`.
+- `result.skipped_secrets`, `result.skipped_binary`, `result.skipped_too_large`, `result.skipped_budget`: counts of excluded files by reason, plus `result.skipped_budget_files` for paths dropped by the token budget.
+- `result.render_tree()` and `result.format("markdown", line_numbers=True)`: render the ASCII directory tree or formatted pack output (`"markdown"`, `"xml"`, or `"json"`).
 
 ## MCP server
 
